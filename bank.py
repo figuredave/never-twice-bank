@@ -58,9 +58,9 @@ def save_bank(path, data):
         f.write("\n")
 
 
-def find_by_fingerprint(data, fp):
+def find_by_fingerprint(data, text_fingerprint):
     for item in data.get("items", []):
-        if item.get("fingerprint") == fp:
+        if item.get("fingerprint") == text_fingerprint:
             return item
     return None
 
@@ -74,8 +74,8 @@ def find_by_id(data, item_id):
 
 def add_item(path, item_id, text):
     data = load_bank(path)
-    fp = fingerprint(text)
-    clash = find_by_fingerprint(data, fp)
+    text_fingerprint = fingerprint(text)
+    clash = find_by_fingerprint(data, text_fingerprint)
     if clash is not None:
         return False, (f"REFUSED: those words are already in the bank as "
                        f"'{clash['id']}' ({clash['added']}): {clash['text']}")
@@ -84,7 +84,7 @@ def add_item(path, item_id, text):
         return False, (f"REFUSED: id '{item_id}' is already in the bank "
                        f"({clash['added']}): {clash['text']}")
     entry = {"id": item_id, "text": " ".join(text.split()),
-             "fingerprint": fp, "added": date.today().isoformat()}
+             "fingerprint": text_fingerprint, "added": date.today().isoformat()}
     data.setdefault("items", []).append(entry)
     save_bank(path, data)
     return True, f"BANKED '{item_id}': {entry['text']}"

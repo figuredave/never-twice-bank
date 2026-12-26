@@ -38,54 +38,54 @@ def main():
         bank = os.path.join(tmp, "quotes.json")
 
         # check on an empty (not yet created) bank: fresh, exit 0
-        r = run("check", bank, "anything at all")
-        expect("check empty bank is fresh", r.returncode == 0 and "FRESH" in r.stdout,
-               r.stdout + r.stderr)
+        result = run("check", bank, "anything at all")
+        expect("check empty bank is fresh", result.returncode == 0 and "FRESH" in result.stdout,
+               result.stdout + result.stderr)
 
         # add a fresh item: passes, exit 0
-        r = run("add", bank, "q1", "Stay curious, and keep building.")
-        expect("add fresh passes", r.returncode == 0 and "BANKED" in r.stdout,
-               r.stdout + r.stderr)
+        result = run("add", bank, "q1", "Stay curious, and keep building.")
+        expect("add fresh passes", result.returncode == 0 and "BANKED" in result.stdout,
+               result.stdout + result.stderr)
 
         # exact duplicate: refused, exit 1, names the original entry
-        r = run("add", bank, "q2", "Stay curious, and keep building.")
+        result = run("add", bank, "q2", "Stay curious, and keep building.")
         expect("exact duplicate refused",
-               r.returncode == 1 and "REFUSED" in r.stdout and "q1" in r.stdout,
-               r.stdout + r.stderr)
+               result.returncode == 1 and "REFUSED" in result.stdout and "q1" in result.stdout,
+               result.stdout + result.stderr)
 
         # near-duplicate: different case, punctuation, spacing: refused
-        r = run("add", bank, "q3", "STAY  CURIOUS and keep building!")
+        result = run("add", bank, "q3", "STAY  CURIOUS and keep building!")
         expect("near-duplicate refused",
-               r.returncode == 1 and "REFUSED" in r.stdout and "q1" in r.stdout,
-               r.stdout + r.stderr)
+               result.returncode == 1 and "REFUSED" in result.stdout and "q1" in result.stdout,
+               result.stdout + result.stderr)
 
         # different text: passes
-        r = run("add", bank, "q4", "Measure twice, ship once.")
-        expect("different text passes", r.returncode == 0 and "BANKED" in r.stdout,
-               r.stdout + r.stderr)
+        result = run("add", bank, "q4", "Measure twice, ship once.")
+        expect("different text passes", result.returncode == 0 and "BANKED" in result.stdout,
+               result.stdout + result.stderr)
 
         # check a used text (reworded disguise): already used, exit 1
-        r = run("check", bank, "measure twice ship once")
+        result = run("check", bank, "measure twice ship once")
         expect("check finds used text",
-               r.returncode == 1 and "ALREADY USED" in r.stdout and "q4" in r.stdout,
-               r.stdout + r.stderr)
+               result.returncode == 1 and "ALREADY USED" in result.stdout and "q4" in result.stdout,
+               result.stdout + result.stderr)
 
         # check a fresh text: exit 0
-        r = run("check", bank, "A brand new line nobody banked.")
-        expect("check fresh text", r.returncode == 0 and "FRESH" in r.stdout,
-               r.stdout + r.stderr)
+        result = run("check", bank, "A brand new line nobody banked.")
+        expect("check fresh text", result.returncode == 0 and "FRESH" in result.stdout,
+               result.stdout + result.stderr)
 
         # duplicate id with different words: refused
-        r = run("add", bank, "q1", "Completely different words here.")
-        expect("duplicate id refused", r.returncode == 1 and "REFUSED" in r.stdout,
-               r.stdout + r.stderr)
+        result = run("add", bank, "q1", "Completely different words here.")
+        expect("duplicate id refused", result.returncode == 1 and "REFUSED" in result.stdout,
+               result.stdout + result.stderr)
 
         # list shows exactly the two banked items
-        r = run("list", bank)
+        result = run("list", bank)
         expect("list shows 2 items",
-               r.returncode == 0 and "2 item(s)" in r.stdout
-               and "Stay curious" in r.stdout and "Measure twice" in r.stdout,
-               r.stdout + r.stderr)
+               result.returncode == 0 and "2 item(s)" in result.stdout
+               and "Stay curious" in result.stdout and "Measure twice" in result.stdout,
+               result.stdout + result.stderr)
 
         # the bank file is plain JSON with fingerprints on record
         data = json.load(open(bank))
