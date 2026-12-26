@@ -1,5 +1,7 @@
 # NEVER-TWICE BANK — a content bank that refuses duplicates by record
 
+*Technical name: Content deduplication registry (text fingerprinting).*
+
 **The family — one system, every piece on its own page:**
 
 - [The Jacket](https://github.com/figuredave/the-jacket-muse) — the whole system these pieces came from
